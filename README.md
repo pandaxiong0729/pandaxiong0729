@@ -26,22 +26,22 @@ I'm curious about unfamiliar ideas and eager to explore new directions. As a new
 
 - [Explain store update granularity in effects · #19223](https://github.com/sveltejs/svelte/pull/19223) — Merged
 - [Avoid binding to read-only motion values · #19226](https://github.com/sveltejs/svelte/pull/19226) — Merged
+- [Explain resize observer binding values · #19248](https://github.com/sveltejs/svelte/pull/19248) — Merged
+- [Clarify easing function progress and overshoot · #19191](https://github.com/sveltejs/svelte/pull/19191) — Merged
 
 ### Marked
 
 - [Wait for stdout before exiting · #4197](https://github.com/markedjs/marked/pull/4197) — Merged
 
 <details>
-<summary><strong>More contributions</strong> · 8 open PRs</summary>
+<summary><strong>More contributions</strong> · 6 open PRs</summary>
 
 - **Koa Router** — [Preserve wildcard segments when generating URLs · #271](https://github.com/koajs/router/pull/271) — Open
 - **Koa Router** — [Cover module exports in Windows CI · #273](https://github.com/koajs/router/pull/273) — Open
 - **Koa Router** — [Register regular expressions in route path arrays · #275](https://github.com/koajs/router/pull/275) — Open
 - **Whisper** — [Preserve sign words that do not introduce a number · #2902](https://github.com/openai/whisper/pull/2902) — Open
 - **Chart.js** — [Use animations in progressive line samples · #12387](https://github.com/chartjs/Chart.js/pull/12387) — Open
-- **Svelte** — [Explain resize observer binding values · #19248](https://github.com/sveltejs/svelte/pull/19248) — Open
 - **Svelte** — [Preserve currentTarget across asynchronous event handlers · #19224](https://github.com/sveltejs/svelte/pull/19224) — Open
-- **Svelte** — [Clarify easing function progress and overshoot · #19191](https://github.com/sveltejs/svelte/pull/19191) — Open
 
 </details>
 
