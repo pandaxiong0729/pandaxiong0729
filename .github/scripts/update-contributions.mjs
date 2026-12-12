@@ -21,22 +21,60 @@ export function validateConfig(config) {
   }
 }
 
+// Only discover merged work in the public projects already selected for the profile.
+async function discoverMerged(config, get) {
+  const projects = new Map(config.pull_requests.map(p => [p.repo.toLowerCase(), p]));
+  const query = [`author:${config.owner}`, 'is:public', 'is:pr', 'is:merged',
+    ...Array.from(projects.keys(), repo => `repo:${repo}`)].join(' ');
+  const tracked = new Set(config.pull_requests.map(p => `${p.repo.toLowerCase()}#${p.number}`));
+  const found = new Set();
+  const additions = [];
+  for (let page = 1; ; page++) {
+    const params = new URLSearchParams({ q: query, sort: 'created', order: 'asc', per_page: 100, page });
+    const result = await get(`search/issues?${params}`, 'merged contributions');
+    if (result.incomplete_results !== false || !Array.isArray(result.items) ||
+        !Number.isSafeInteger(result.total_count) || result.total_count > 1000) {
+      throw new Error('Incomplete merged contribution search.');
+    }
+    for (const item of result.items) {
+      const repo = item.repository_url?.match(/^https:\/\/api\.github\.com\/repos\/(.+)$/)?.[1].toLowerCase();
+      const project = projects.get(repo);
+      if (!project || item.user?.login?.toLowerCase() !== config.owner.toLowerCase() ||
+          !item.pull_request?.merged_at || item.state !== 'closed' || !Number.isSafeInteger(item.number) ||
+          item.number < 1 || typeof item.title !== 'string' || !item.title.trim()) {
+        throw new Error('Unexpected merged contribution.');
+      }
+      const key = `${repo}#${item.number}`;
+      if (found.has(key)) throw new Error('Duplicate merged contribution in search results.');
+      found.add(key);
+      if (tracked.has(key)) continue;
+      const title = item.title.trim().replace(/^[a-z]+(?:\([^)]+\))?!?:\s+/i, '');
+      additions.push({ repo: project.repo, project: project.project, number: item.number,
+        title: title.charAt(0).toUpperCase() + title.slice(1), status: 'Merged' });
+    }
+    if (found.size === result.total_count) return additions;
+    if (result.items.length < 100 || page >= 10) throw new Error('Incomplete merged contribution search.');
+  }
+}
+
 export async function loadStatuses(config, { fetchImpl = fetch, token = process.env.GITHUB_TOKEN } = {}) {
   validateConfig(config);
-  // Fail the whole refresh if any PR cannot be read; incomplete data must not erase entries.
-  return Promise.all(config.pull_requests.map(async entry => {
-    const headers = {
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      'User-Agent': 'github-profile-contribution-sync'
-    };
-    if (token) headers.Authorization = `Bearer ${token}`;
-    const response = await fetchImpl(`https://api.github.com/repos/${entry.repo}/pulls/${entry.number}`, {
-      headers,
-      signal: AbortSignal.timeout(20_000)
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'github-profile-contribution-sync'
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  async function get(path, label) {
+    const response = await fetchImpl(`https://api.github.com/${path}`, {
+      headers, signal: AbortSignal.timeout(20_000)
     });
-    if (!response.ok) throw new Error(`Could not read ${entry.repo}#${entry.number}: HTTP ${response.status}`);
-    const pr = await response.json();
+    if (!response.ok) throw new Error(`Could not read ${label}: HTTP ${response.status}`);
+    return response.json();
+  }
+  // Explicit entries retain their custom titles and use live PR state even during search indexing.
+  const entries = await Promise.all(config.pull_requests.map(async entry => {
+    const pr = await get(`repos/${entry.repo}/pulls/${entry.number}`, `${entry.repo}#${entry.number}`);
     if (pr.number !== entry.number || pr.user?.login?.toLowerCase() !== config.owner.toLowerCase() ||
         pr.base?.repo?.full_name?.toLowerCase() !== entry.repo.toLowerCase() ||
         !['open', 'closed'].includes(pr.state) || typeof pr.merged !== 'boolean' ||
@@ -45,6 +83,8 @@ export async function loadStatuses(config, { fetchImpl = fetch, token = process.
     }
     return { ...entry, status: pr.merged ? 'Merged' : pr.state === 'open' ? 'Open' : 'Closed' };
   }));
+  if (config.discover_merged === true) entries.push(...await discoverMerged(config, get));
+  return entries;
 }
 
 function escapeText(value) {

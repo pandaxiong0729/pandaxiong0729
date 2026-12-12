@@ -1,9 +1,9 @@
 # Automatic profile updates
 
-The workflow checks the public PRs listed in `contributions.json` every hour,
-at minute 17, and can also be run from the Actions tab. GitHub may queue or delay
-scheduled runs. No personal access token, AI service, or local computer is needed;
-the workflow uses the repository's built-in `GITHUB_TOKEN`.
+The workflow checks the public PRs listed in `contributions.json` and looks
+for new merges in the same repositories. It is scheduled for minute 17 of each
+hour and can also be run from the Actions tab. GitHub may delay scheduled runs
+and search indexing. The workflow uses the repository's built-in `GITHUB_TOKEN`.
 
 - Merged PRs appear under their project in the main contribution list.
 - Open PRs remain in the expandable list, whose count is recalculated.
@@ -11,12 +11,15 @@ the workflow uses the repository's built-in `GITHUB_TOKEN`.
   later reopening is detected.
 - Only content between the two contribution markers is generated. The bio,
   education, award, and closing sentence remain manually editable.
-- If any PR request fails, the README is left unchanged. The next scheduled run
+- If a request fails or search returns incomplete results, the README is left unchanged. The next scheduled run
   retries. Runs with no display changes create no commit.
 
-To track a new contribution, add its repository, number, project label, and display
-title to `contributions.json`. The author must match the configured owner. This is
-a curated list: personal repository PRs and coursework are not auto-discovered.
+With `discover_merged` enabled, search is limited to public PRs authored by
+the owner in repositories already listed in `pull_requests`. Personal projects
+and coursework are outside that list. A newly merged PR uses its GitHub title
+with the conventional commit prefix removed. To feature an open PR, add a new
+project, or customize a title, add an entry to `pull_requests`. Explicit entries
+take precedence. Set `discover_merged` to `false` to use only those entries.
 
 Local checks (Node.js 24):
 

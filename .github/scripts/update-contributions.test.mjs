@@ -43,6 +43,62 @@ test('merge is determined by merged metadata, not the closed state alone', async
   assert.equal(rows[0].status, 'Merged');
 });
 
+const withDiscovery = { ...config, discover_merged: true };
+const mergedItem = {
+  number: 2, user: { login: author }, title: 'fix(http): handle empty responses',
+  repository_url: 'https://api.github.com/repos/Example/Project', state: 'closed',
+  pull_request: { merged_at: '2026-12-11T00:00:00Z' }
+};
+
+function withSearch(items, overrides = {}) {
+  return async url => {
+    if (!url.includes('/search/issues?')) return respond(apiPr())();
+    const query = new URL(url).searchParams.get('q');
+    for (const term of ['is:public', 'is:pr', 'is:merged', 'author:' + author, 'repo:example/project']) {
+      assert.ok(query.split(' ').includes(term));
+    }
+    const page = Number(new URL(url).searchParams.get('page'));
+    return respond({ items: items.slice(100 * (page - 1), 100 * page), incomplete_results: false,
+      total_count: items.length, ...overrides })();
+  };
+}
+
+test('discovers new merges only once and keeps curated titles and direct status checks', async () => {
+  const rows = await loadStatuses(withDiscovery, {
+    token: '', fetchImpl: withSearch([{ ...mergedItem, number: 1 }, mergedItem])
+  });
+  assert.deepEqual(rows, [{ ...entry, status: 'Open' },
+    { ...entry, number: 2, title: 'Handle empty responses', status: 'Merged' }]);
+  const updated = replaceContributions(document, rows);
+  assert.ok(updated.startsWith(prefix + START) && updated.endsWith(END + suffix));
+  assert.match(updated, /Handle empty responses · #2/);
+  assert.equal(replaceContributions(updated, rows), updated);
+});
+
+test('paginates merged contributions and rejects duplicate results', async () => {
+  const items = Array.from({ length: 101 }, (_, i) => ({ ...mergedItem, number: i + 2 }));
+  const rows = await loadStatuses(withDiscovery, { token: '', fetchImpl: withSearch(items) });
+  assert.equal(rows.length, 102);
+  assert.equal(rows.at(-1).number, 102);
+  await assert.rejects(loadStatuses(withDiscovery, {
+    token: '', fetchImpl: withSearch([mergedItem, mergedItem])
+  }), /Duplicate/);
+});
+
+test('refuses incomplete results, other projects and unverified matches', async () => {
+  for (const overrides of [{ incomplete_results: true }, { total_count: 2 }]) {
+    await assert.rejects(loadStatuses(withDiscovery, {
+      token: '', fetchImpl: withSearch([mergedItem], overrides)
+    }), /Incomplete/);
+  }
+  for (const changes of [{ user: { login: 'different' } }, { pull_request: {} },
+    { repository_url: 'https://api.github.com/repos/example/private' }]) {
+    await assert.rejects(loadStatuses(withDiscovery, {
+      token: '', fetchImpl: withSearch([{ ...mergedItem, ...changes }])
+    }), /Unexpected merged/);
+  }
+});
+
 test('reject another author or repository and invalid merged metadata', async () => {
   for (const overrides of [
     { user: { login: 'somebody-else' } },
