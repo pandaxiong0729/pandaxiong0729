@@ -35,6 +35,7 @@ I'm curious about unfamiliar ideas and eager to explore new directions. As a new
 - [Avoid binding to read-only motion values · #19226](https://github.com/sveltejs/svelte/pull/19226) — Merged
 - [Explain ResizeObserver binding values · #19248](https://github.com/sveltejs/svelte/pull/19248) — Merged
 - [Clarify easing function progress and overshoot · #19191](https://github.com/sveltejs/svelte/pull/19191) — Merged
+- [Show when bind:this needs $state with $derived · #19681](https://github.com/sveltejs/svelte/pull/19681) — Merged
 
 ### Marked
 
