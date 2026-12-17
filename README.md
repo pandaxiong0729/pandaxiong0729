@@ -18,6 +18,7 @@ I'm curious about unfamiliar ideas and eager to explore new directions. As a new
 - [Parse query parameters in a single pass · #2043](https://github.com/koajs/koa/pull/2043) — Merged
 - [Handle nullish middleware rejections · #2047](https://github.com/koajs/koa/pull/2047) — Merged
 - [Clarify the fallback for missing request charsets · #2080](https://github.com/koajs/koa/pull/2080) — Merged
+- [Refresh content negotiation when request headers are replaced · #2082](https://github.com/koajs/koa/pull/2082) — Merged
 - [Preserve numeric zero when appending response headers · #2087](https://github.com/koajs/koa/pull/2087) — Merged
 - [Distinguish the Origin header from the request URL’s origin · #2091](https://github.com/koajs/koa/pull/2091) — Merged
 - [Avoid reading the native status message on HTTP/2 · #2096](https://github.com/koajs/koa/pull/2096) — Merged
@@ -40,9 +41,8 @@ I'm curious about unfamiliar ideas and eager to explore new directions. As a new
 - [Wait for stdout before exiting · #4197](https://github.com/markedjs/marked/pull/4197) — Merged
 
 <details>
-<summary><strong>More contributions</strong> · 10 open PRs</summary>
+<summary><strong>More contributions</strong> · 9 open PRs</summary>
 
-- **Koa** — [Refresh content negotiation when request headers are replaced · #2082](https://github.com/koajs/koa/pull/2082) — Open
 - **Koa Router** — [Preserve wildcard segments when generating URLs · #271](https://github.com/koajs/router/pull/271) — Open
 - **Koa Router** — [Run CI on Windows with Node.js 26 · #273](https://github.com/koajs/router/pull/273) — Open
 - **Koa Router** — [Register regular expressions in route path arrays · #275](https://github.com/koajs/router/pull/275) — Open
