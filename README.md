@@ -23,6 +23,7 @@ I'm curious about unfamiliar ideas and eager to explore new directions. As a new
 - [Distinguish the Origin header from the request URL’s origin · #2091](https://github.com/koajs/koa/pull/2091) — Merged
 - [Avoid reading the native status message on HTTP/2 · #2096](https://github.com/koajs/koa/pull/2096) — Merged
 - [Skip native status message writes on HTTP/2 · #2106](https://github.com/koajs/koa/pull/2106) — Merged
+- [Validate Location, ETag and Last-Modified response arrays · #2108](https://github.com/koajs/koa/pull/2108) — Merged
 
 ### Koa Router
 
