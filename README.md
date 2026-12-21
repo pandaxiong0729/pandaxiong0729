@@ -42,6 +42,10 @@ I'm curious about unfamiliar ideas and eager to explore new directions. As a new
 
 - [Wait for stdout before exiting · #4197](https://github.com/markedjs/marked/pull/4197) — Merged
 
+### Chart.js
+
+- [Keep arc colors as strings for typed array data · #12645](https://github.com/chartjs/Chart.js/pull/12645) — Merged
+
 <details>
 <summary><strong>More contributions</strong> · 9 open PRs</summary>
 
